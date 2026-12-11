@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{fontspec,booktabs,graphicx,hyperref}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\hypersetup{hidelinks}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\LARGE\bfseries SwinIR против RLFN на DIV2K~$\times4$}\par
+\medskip
+SwinIR с отражением обошёл RLFN по всем пяти метрикам.
+Восстановление кадра заняло 0,807 секунды против 0,019.
+
+\section*{Проверка на 100 изображениях}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Метод & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & MUSIQ $\uparrow$ & CLIP-IQA $\uparrow$\\
+\midrule
+RLFN & 30,362 & 0,8485 & 0,2752 & 56,695 & 0,4975\\
+SwinIR с отражением & 30,868 & 0,8597 & 0,2537 & 59,601 & 0,5088\\
+\bottomrule
+\end{tabular*}
+
+\section*{Абляция на 12 обучающих парах}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Вариант SwinIR & PSNR & SSIM & LPIPS & MUSIQ & CLIP-IQA\\
+\midrule
+Один проход & 30,969 & 0,8805 & 0,2129 & 58,512 & 0,4984\\
+С отражением & 30,998 & 0,8810 & 0,2136 & 58,453 & 0,4948\\
+С отражением и резкостью ($\alpha=0{,}25$) & 30,901 & 0,8818 & 0,2086 & 60,219 & 0,5133\\
+\bottomrule
+\end{tabular*}
+
+\section*{Фрагменты DIV2K}
+\centering
+\includegraphics[width=.90\linewidth]{figures/801.png}\par
+\includegraphics[width=.90\linewidth]{figures/802.png}\par
+\medskip
+\raggedright\footnotesize
+\href{https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/001_classicalSR_DIV2K_s48w8_SwinIR-M_x4.pth}{Веса: SwinIR-M, DIV2K, s48w8, $\times4$, v0.0}
+\enspace$\cdot$\enspace Seed 2026 \enspace$\cdot$\enspace H100, FP32
+\enspace$\cdot$\enspace \href{https://github.com/mariklolik/generative-models-hw2/blob/main/HW_2_part_B.ipynb}{Код и параметры}
+\end{document}
