@@ -11,6 +11,10 @@
 SwinIR с отражением обошёл RLFN по всем пяти метрикам.
 Восстановление кадра заняло 0,807 секунды против 0,019.
 
+{\small DIV2K: 800 обучающих и 100 проверочных пар. RGB $[0,1]$,
+$B{\times}3{\times}H{\times}W \to B{\times}3{\times}4H{\times}4W$.
+Тайл LR $64{\times}64$, батч 4.}
+
 \section*{Проверка на 100 изображениях}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -32,13 +36,24 @@ SwinIR с отражением & 30,868 & 0,8597 & 0,2537 & 59,601 & 0,5088\\
 \bottomrule
 \end{tabular*}
 
+{\small\raggedright
+\textbf{Архитектура.} Смещённые окна $8{\times}8$ связывают соседние участки; PixelShuffle увеличивает разрешение.
+\textbf{Отражение.} Усреднение двух ориентаций при тех же весах и тайлах: PSNR $+0{,}029$ дБ, LPIPS $+0{,}0007$ (хуже).
+\textbf{Резкость.} Усиление деталей: $y+\alpha(y-G(y))$, фильтр $5{\times}5$, $\sigma=1$, $\alpha\in\{0{,}25;0{,}50;0{,}75\}$.\par
+\textbf{Выбор на train.} Сначала число побед над RLFN, при равенстве — наибольший минимальный нормированный выигрыш. Победил вариант с отражением.}
+
 \section*{Фрагменты DIV2K}
 \centering
-\includegraphics[width=.90\linewidth]{figures/801.png}\par
-\includegraphics[width=.90\linewidth]{figures/802.png}\par
+\includegraphics[width=.80\linewidth]{figures/801.png}\par
+\includegraphics[width=.80\linewidth]{figures/802.png}\par
 \medskip
 \raggedright\footnotesize
 \href{https://github.com/JingyunLiang/SwinIR/releases/download/v0.0/001_classicalSR_DIV2K_s48w8_SwinIR-M_x4.pth}{Веса: SwinIR-M, DIV2K, s48w8, $\times4$, v0.0}
 \enspace$\cdot$\enspace Seed 2026 \enspace$\cdot$\enspace H100, FP32
 \enspace$\cdot$\enspace \href{https://github.com/mariklolik/generative-models-hw2/blob/main/HW_2_part_B.ipynb}{Код и параметры}
+\par\smallskip
+Обучение весов: DIV2K train (800 пар). Загрузка: \texttt{params}, strict=True; без дообучения.
+Подбор: 69,8 с, 12 пар; результат выбора зависит от выборки. FP16: NaN на тайле 0706.
+Метрики: штатные веса PyIQA.\\
+Python 3.11.2, torch 2.6.0+cu124, torchvision 0.21.0, timm 1.0.32, pyiqa 0.1.13, scikit-image 0.26.0, setuptools 69.5.1.
 \end{document}
